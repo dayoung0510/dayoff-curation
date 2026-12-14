@@ -101,7 +101,8 @@
     const imgs = images(p.img), ls = links(p.link);
     const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
     const rows = [
-      p.intro && row("소개", `<span class="intro">${esc(p.intro)}</span>`),
+      p.intro && row("소개", `<span class="pre">${esc(p.intro)}</span>`),
+      p.why && row("연차로 가야하는 이유", `<span class="pre">${esc(p.why)}</span>`),
       p.price && row("가격대", esc(p.price)),
       p.hours && row("운영시간", esc(p.hours)),
       p.place && row("위치", esc(p.place)),
@@ -113,8 +114,8 @@
     const open = p.i === openI;
     return `<article class="card${open ? " open on" : ""}" id="c${p.i}">
       <button type="button" data-i="${p.i}" aria-expanded="${open}" aria-controls="m${p.i}">
-        <div><div class="meta">${p.cat ? `<span class="tag" style="--cc:${CAT_COLOR[p.cat]}">${esc(p.cat)}</span>` : ""}${p.price ? `<span>${esc(p.price)}</span>` : ""}</div>
-        <h3>${esc(p.name)}</h3>${p.why ? `<p class="why">${esc(p.why)}</p>` : ""}</div>
+        <div><div class="meta">${p.cat ? `<span class="tag" style="--cc:${CAT_COLOR[p.cat]}">${esc(p.cat)}</span>` : ""}${p.place ? `<span class="place">${esc(p.place)}</span>` : ""}</div>
+        <h3>${esc(p.name)}</h3>${p.intro ? `<p class="summary">${esc(p.intro)}</p>` : ""}</div>
         <span class="open-hint">${CHEVRON}</span>
       </button>
       <div class="more" id="m${p.i}">${rows.length ? `<dl class="facts">${rows.join("")}</dl>` : `<p class="muted">더 적힌 정보가 없어요.</p>`}</div>
