@@ -8,5 +8,5 @@ window.CONFIG = {
   // 비워두면 지도 자리에 안내 문구만 보여줘요.
   KAKAO_JS_KEY: "a9f613129c76ed857d2fae53f7af47e0",
 
-  TITLE: "다나의 연차 큐레이션",
+  TITLE: "DAYOFF CURATION",
 };
