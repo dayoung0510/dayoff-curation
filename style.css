@@ -55,6 +55,7 @@ main{max-width:1240px;margin:0 auto;padding:24px 16px 80px;display:grid;gap:24px
 .facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 20px;margin:0;padding-top:14px;border-top:1px solid var(--line);font-size:15px}
 .facts dt{color:var(--mute)}.facts dd{margin:0;font-weight:400}
 .facts a{color:var(--ink);font-weight:500;text-underline-offset:3px;overflow-wrap:anywhere}
+.intro{white-space:pre-line}
 .links{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .pics{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
 .pics a{flex:none;display:block}

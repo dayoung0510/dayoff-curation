@@ -6,6 +6,7 @@
     "이름": "name", "묶음": "group", "카테고리": "cat", "가격대": "price",
     "운영시간": "hours", "연차로 가야하는 이유": "why", "위치": "place",
     "주소": "addr", "참고 이미지": "img", "링크": "link", "비고": "note",
+    "소개": "intro",
   };
   const CATS = ["음식점", "카페", "체험", "쇼핑", "미용", "이벤트", "기타"];
   const CAT_COLOR = {
@@ -100,6 +101,7 @@
     const imgs = images(p.img), ls = links(p.link);
     const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
     const rows = [
+      p.intro && row("소개", `<span class="intro">${esc(p.intro)}</span>`),
       p.price && row("가격대", esc(p.price)),
       p.hours && row("운영시간", esc(p.hours)),
       p.place && row("위치", esc(p.place)),
