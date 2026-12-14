@@ -8,5 +8,6 @@ window.CONFIG = {
   // 비워두면 지도 자리에 안내 문구만 보여줘요.
   KAKAO_JS_KEY: "a9f613129c76ed857d2fae53f7af47e0",
 
-  TITLE: "DAYOFF CURATION",
+  TITLE: "DAYOFF CURATION", // 페이지 맨 위 제목
+  TAB_TITLE: "dayoff", // 브라우저 탭에 뜨는 제목
 };

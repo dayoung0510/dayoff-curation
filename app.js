@@ -188,7 +188,8 @@
     if (map) setTimeout(() => { map.relayout(); drawPins(true); }, 0); // 숨겨져 있던 지도 크기 다시 계산
   };
 
-  if (CFG.TITLE) { $("title").textContent = CFG.TITLE; document.title = CFG.TITLE; }
+  if (CFG.TITLE) $("title").textContent = CFG.TITLE;
+  if (CFG.TAB_TITLE) document.title = CFG.TAB_TITLE;
 
   load()
     .then(() => { draw(false); return initMap(); })
