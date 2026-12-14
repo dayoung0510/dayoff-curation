@@ -70,22 +70,52 @@
       `<button class="chip sm" type="button" data-c="${esc(c)}" aria-pressed="${c === cat}" style="--cc:${CAT_COLOR[c]}"><span class="dot"></span>${esc(c)}</button>`).join("");
   }
 
-  const thumb = (p, big) => {
-    const src = safeUrl(p.img);
-    return src
-      ? `<img class="${big ? "big" : "thumb"}" src="${esc(src)}" alt="" loading="lazy">`
-      : (big ? "" : `<span class="thumb" aria-hidden="true"></span>`);
-  };
+  // 참고 이미지: 한 칸에 여러 개. 줄바꿈, 띄어쓰기, 쉼표로 나눠 적어요.
+  const images = (cell) => String(cell || "")
+    .split(/\s+|,(?=\s*(?:https?:\/\/|\.?\/?images\/))/)
+    .map(safeUrl).filter(Boolean);
+
+  // 링크: 한 칸에 여러 개. "보여줄 글자 주소" 순서로 적어요. 예) 네이버지도 https://naver.me/abc
+  // 글자를 안 적으면 주소의 사이트 이름(naver.me 등)이 보여요.
+  const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return "링크"; } };
+  const clean = (s) => s.replace(/^[\s|:：\-–—·,]+|[\s|:：\-–—·,]+$/g, "");
+  function links(cell) {
+    const out = [];
+    String(cell || "").split(/\r?\n/).forEach((line) => {
+      const urls = [...line.matchAll(/https?:\/\/[^\s<>"]+/g)];
+      let from = 0;
+      urls.forEach((m, k) => {
+        let label = clean(line.slice(from, m.index));
+        if (!label && urls.length === 1) label = clean(line.slice(m.index + m[0].length)); // "주소 글자" 순서도 받아줘요
+        out.push({ url: m[0], label: label || host(m[0]) });
+        from = m.index + m[0].length;
+      });
+    });
+    return out;
+  }
+
+  const CHEVRON = `<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
   function card(p) {
-    const facts = [["가격대", p.price], ["운영시간", p.hours], ["위치", p.place], ["주소", p.addr], ["비고", p.note]].filter((x) => x[1]);
-    const link = safeUrl(p.link);
-    return `<article class="card${p.i === openI ? " open on" : ""}" id="c${p.i}">
-      <button type="button" data-i="${p.i}" aria-expanded="${p.i === openI}">${thumb(p)}
+    const imgs = images(p.img), ls = links(p.link);
+    const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
+    const rows = [
+      p.price && row("가격대", esc(p.price)),
+      p.hours && row("운영시간", esc(p.hours)),
+      p.place && row("위치", esc(p.place)),
+      p.addr && row("주소", esc(p.addr)),
+      imgs.length && row("참고 이미지", `<div class="pics">${imgs.map((s) => `<a href="${esc(s)}" target="_blank" rel="noopener"><img src="${esc(s)}" alt="" loading="lazy"></a>`).join("")}</div>`),
+      ls.length && row("링크", `<ul class="links">${ls.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>`).join("")}</ul>`),
+      p.note && row("비고", esc(p.note)),
+    ].filter(Boolean);
+    const open = p.i === openI;
+    return `<article class="card${open ? " open on" : ""}" id="c${p.i}">
+      <button type="button" data-i="${p.i}" aria-expanded="${open}" aria-controls="m${p.i}">
         <div><div class="meta">${p.cat ? `<span class="tag" style="--cc:${CAT_COLOR[p.cat]}">${esc(p.cat)}</span>` : ""}${p.price ? `<span>${esc(p.price)}</span>` : ""}</div>
         <h3>${esc(p.name)}</h3>${p.why ? `<p class="why">${esc(p.why)}</p>` : ""}</div>
+        <span class="open-hint"><span class="label">${open ? "접기" : "자세히"}</span>${CHEVRON}</span>
       </button>
-      <div class="more">${thumb(p, true)}${facts.length || link ? `<dl class="facts">${facts.map((x) => `<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join("")}${link ? `<dt>링크</dt><dd><a href="${esc(link)}" target="_blank" rel="noopener">열어보기</a></dd>` : ""}</dl>` : ""}</div>
+      <div class="more" id="m${p.i}">${rows.length ? `<dl class="facts">${rows.join("")}</dl>` : `<p class="muted">더 적힌 정보가 없어요.</p>`}</div>
     </article>`;
   }
 
