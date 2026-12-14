@@ -1,0 +1,196 @@
+(() => {
+  const CFG = window.CONFIG || {};
+
+  // 시트 첫 줄의 열 이름 → 코드에서 쓰는 이름
+  const COLS = {
+    "이름": "name", "묶음": "group", "카테고리": "cat", "가격대": "price",
+    "운영시간": "hours", "연차로 가야하는 이유": "why", "위치": "place",
+    "주소": "addr", "참고 이미지": "img", "링크": "link", "비고": "note",
+  };
+  const CATS = ["음식점", "카페", "체험", "쇼핑", "미용", "이벤트", "기타"];
+  const CAT_COLOR = {
+    "음식점": "#E8DCB9", "카페": "#C3DBC5", "체험": "#7798AB", "쇼핑": "#F2CEE6",
+    "미용": "#F4D3C4", "이벤트": "#F1E4A6", "기타": "#DDDDDD",
+  };
+  // 묶음 핀은 명암으로 구분해요: 검정, 회색, 흰색, 진회색, 연회색 순서로 돌아가요.
+  const SHADES = ["#111111", "#8c8c8c", "#ffffff", "#4d4d4d", "#c8c8c8"];
+  const NO_GROUP = "기타 추천";
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  const safeUrl = (u) => (/^(https?:\/\/|images\/|\.\/images\/)/i.test(String(u || "").trim()) ? String(u).trim() : "");
+
+  let places = [], groups = [], shade = {};
+  let g = "전체", cat = null, openI = -1;
+  let map = null, overlays = [];
+
+  // ---------- CSV ----------
+  function parseCSV(text) {
+    const rows = []; let row = [], cell = "", q = false;
+    text = text.replace(/^﻿/, "");
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += c;
+      } else if (c === '"') q = true;
+      else if (c === ",") { row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && text[i + 1] === "\n") i++;
+        row.push(cell); rows.push(row); row = []; cell = "";
+      } else cell += c;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    const head = (rows.shift() || []).map((h) => COLS[h.trim()] || h.trim());
+    return rows
+      .map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] || "").trim()])))
+      .filter((p) => p.name);
+  }
+
+  async function load() {
+    const url = CFG.SHEET_CSV_URL || "sample.csv";
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error("시트를 불러오지 못했어요 (" + res.status + ")");
+    places = parseCSV(await res.text()).map((p, i) => ({
+      ...p, i,
+      group: p.group || NO_GROUP,
+      cat: CATS.includes(p.cat) ? p.cat : (p.cat ? "기타" : ""),
+    }));
+    groups = [...new Set(places.map((p) => p.group))];
+    groups.forEach((k, i) => (shade[k] = SHADES[i % SHADES.length]));
+  }
+
+  // ---------- 목록 ----------
+  const visible = () => places.filter((p) => (g === "전체" || p.group === g) && (!cat || p.cat === cat));
+
+  function chips() {
+    $("groups").innerHTML = ["전체", ...groups].map((k) =>
+      `<button class="chip" type="button" data-g="${esc(k)}" aria-pressed="${k === g}">${k !== "전체" ? `<span class="dot" style="background:${shade[k]}"></span>` : ""}${esc(k)}</button>`).join("");
+    $("cats").innerHTML = CATS.filter((c) => places.some((p) => p.cat === c)).map((c) =>
+      `<button class="chip sm" type="button" data-c="${esc(c)}" aria-pressed="${c === cat}" style="--cc:${CAT_COLOR[c]}"><span class="dot"></span>${esc(c)}</button>`).join("");
+  }
+
+  const thumb = (p, big) => {
+    const src = safeUrl(p.img);
+    return src
+      ? `<img class="${big ? "big" : "thumb"}" src="${esc(src)}" alt="" loading="lazy">`
+      : (big ? "" : `<span class="thumb" aria-hidden="true"></span>`);
+  };
+
+  function card(p) {
+    const facts = [["가격대", p.price], ["운영시간", p.hours], ["위치", p.place], ["주소", p.addr], ["비고", p.note]].filter((x) => x[1]);
+    const link = safeUrl(p.link);
+    return `<article class="card${p.i === openI ? " open on" : ""}" id="c${p.i}">
+      <button type="button" data-i="${p.i}" aria-expanded="${p.i === openI}">${thumb(p)}
+        <div><div class="meta">${p.cat ? `<span class="tag" style="--cc:${CAT_COLOR[p.cat]}">${esc(p.cat)}</span>` : ""}${p.price ? `<span>${esc(p.price)}</span>` : ""}</div>
+        <h3>${esc(p.name)}</h3>${p.why ? `<p class="why">${esc(p.why)}</p>` : ""}</div>
+      </button>
+      <div class="more">${thumb(p, true)}${facts.length || link ? `<dl class="facts">${facts.map((x) => `<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join("")}${link ? `<dt>링크</dt><dd><a href="${esc(link)}" target="_blank" rel="noopener">열어보기</a></dd>` : ""}</dl>` : ""}</div>
+    </article>`;
+  }
+
+  function list() {
+    const v = visible(), gs = groups.filter((k) => v.some((p) => p.group === k));
+    $("list").innerHTML = v.length
+      ? gs.map((k) => `<div class="group"><h2><span class="dot" style="background:${shade[k]}"></span>${esc(k)}<small>${v.filter((p) => p.group === k).length}곳</small></h2>${v.filter((p) => p.group === k).map(card).join("")}</div>`).join("")
+      : `<p class="muted">이 조건에 맞는 장소가 아직 없어요.</p>`;
+  }
+
+  // ---------- 지도 ----------
+  function mapMsg(t) { $("mapmsg").textContent = t; $("mapmsg").hidden = !t; }
+
+  function loadKakao() {
+    return new Promise((ok, fail) => {
+      if (!CFG.KAKAO_JS_KEY) return fail(new Error("config.js에 카카오 JavaScript 키를 넣으면 지도가 나와요."));
+      const s = document.createElement("script");
+      s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(CFG.KAKAO_JS_KEY)}&libraries=services&autoload=false`;
+      s.onload = () => kakao.maps.load(ok);
+      s.onerror = () => fail(new Error("카카오 지도를 불러오지 못했어요. 키와 등록한 사이트 주소를 확인해 주세요."));
+      document.head.appendChild(s);
+    });
+  }
+
+  // 주소 → 좌표. 한 번 찾은 좌표는 이 브라우저에 저장해서 다음엔 바로 써요.
+  const CACHE_KEY = "dayoff-geo-v1";
+  let cache = {};
+  try { cache = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}"); } catch { cache = {}; }
+
+  function geocode(p) {
+    const q = p.addr || p.place;
+    if (!q) return Promise.resolve(null);
+    if (cache[q]) return Promise.resolve(cache[q]);
+    const geo = new kakao.maps.services.Geocoder();
+    const ps = new kakao.maps.services.Places();
+    const save = (r) => { cache[q] = r; try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch {} return r; };
+    return new Promise((ok) => {
+      geo.addressSearch(q, (res, st) => {
+        if (st === kakao.maps.services.Status.OK) return ok(save({ lat: +res[0].y, lng: +res[0].x }));
+        ps.keywordSearch(q, (res2, st2) => ok(st2 === kakao.maps.services.Status.OK ? save({ lat: +res2[0].y, lng: +res2[0].x }) : null));
+      });
+    });
+  }
+
+  async function initMap() {
+    try { await loadKakao(); } catch (e) { mapMsg(e.message); return; }
+    map = new kakao.maps.Map($("map"), { center: new kakao.maps.LatLng(37.5563, 126.9723), level: 7 });
+    map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
+    const found = await Promise.all(places.map(geocode));
+    places.forEach((p, i) => (p.pos = found[i]));
+    const missing = places.filter((p) => !p.pos).length;
+    if (missing) console.warn(`좌표를 못 찾은 장소 ${missing}곳: 주소 열을 확인해 주세요.`);
+    drawPins(true);
+  }
+
+  function drawPins(fit) {
+    if (!map) return;
+    overlays.forEach((o) => o.setMap(null));
+    overlays = [];
+    const v = visible().filter((p) => p.pos);
+    const bounds = new kakao.maps.LatLngBounds();
+    v.forEach((p) => {
+      const el = document.createElement("div");
+      el.className = "pin" + (p.i === openI ? " on" : "");
+      el.innerHTML = `<i style="background:${shade[p.group]}"></i><b>${esc(p.name)}</b>`;
+      el.onclick = () => pick(p.i, true);
+      const pos = new kakao.maps.LatLng(p.pos.lat, p.pos.lng);
+      overlays.push(new kakao.maps.CustomOverlay({ position: pos, content: el, yAnchor: 1, zIndex: p.i === openI ? 3 : 1, map }));
+      bounds.extend(pos);
+    });
+    if (fit && v.length) v.length === 1 ? map.setCenter(bounds.getSouthWest()) : map.setBounds(bounds, 60, 60, 60, 60);
+  }
+
+  // ---------- 동작 ----------
+  function draw(fit) { chips(); list(); drawPins(fit); }
+
+  function setToggle() { $("toggle").textContent = $("main").classList.contains("showmap") ? "목록으로 보기" : "지도로 보기"; }
+
+  function pick(i, fromMap) {
+    openI = openI === i ? -1 : i;
+    list(); drawPins(false);
+    const p = places[i];
+    if (!fromMap && openI >= 0 && map && p.pos) map.panTo(new kakao.maps.LatLng(p.pos.lat, p.pos.lng));
+    if (fromMap && openI >= 0) {
+      $("main").classList.remove("showmap"); setToggle();
+      $("c" + i)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "center" });
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-g],[data-c],[data-i]");
+    if (!t) return;
+    if (t.dataset.g) { g = t.dataset.g; openI = -1; draw(true); }
+    else if (t.dataset.c) { cat = cat === t.dataset.c ? null : t.dataset.c; openI = -1; draw(true); }
+    else pick(+t.dataset.i, false);
+  });
+
+  $("toggle").onclick = () => {
+    $("main").classList.toggle("showmap"); setToggle(); scrollTo({ top: 0 });
+    if (map) setTimeout(() => { map.relayout(); drawPins(true); }, 0); // 숨겨져 있던 지도 크기 다시 계산
+  };
+
+  if (CFG.TITLE) { $("title").textContent = CFG.TITLE; document.title = CFG.TITLE; }
+
+  load()
+    .then(() => { draw(false); return initMap(); })
+    .catch((e) => { $("list").innerHTML = `<p class="muted">${esc(e.message)}</p>`; });
+})();
