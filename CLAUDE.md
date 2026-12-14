@@ -23,7 +23,7 @@
 
 1. ~~시트 CSV 게시 링크를 config.js에 넣기~~ (완료, 2026-12-14)
 2. Vercel에 배포 (비공개 저장소라 GitHub Pages 대신 Vercel, 프레임워크 Other, 빌드 설정 없음).
-3. 배포 주소를 Kakao Developers > 플랫폼 > Web에 등록해야 지도가 뜸.
+3. 배포 주소를 Kakao Developers > 앱 > 플랫폼 키 > JavaScript 키 > JavaScript SDK 도메인에 등록해야 지도가 뜸.
 4. 실제 브라우저에서 확인: 지오코딩, 묶음 이동, 모바일 토글. (지금까지 헤드리스 브라우저가 없어 화면 테스트는 못 했고, 문법과 CSV 파싱만 확인함)
 5. 동료에게 링크 공유.
 

@@ -32,7 +32,7 @@
 
 1. https://developers.kakao.com 에서 애플리케이션을 추가해요.
 2. 앱 키 중 **JavaScript 키**를 `config.js` 의 `KAKAO_JS_KEY` 에 넣어요.
-3. 앱 설정 > 플랫폼 > Web 에 사이트 주소를 등록해요. 배포 주소와, 로컬에서 볼 때 쓰는 `http://localhost:8000` 을 같이 넣어두면 편해요.
+3. 앱 설정 > 앱 > 플랫폼 키 > JavaScript 키 > JavaScript SDK 도메인 에 사이트 주소를 등록해요. 배포 주소와, 로컬에서 볼 때 쓰는 `http://localhost:8000` 을 같이 넣어두면 편해요.
 4. 카카오맵 서비스 사용 설정이 꺼져 있으면 켜요.
 
 JavaScript 키는 페이지에 그대로 보이는 게 정상이에요. 등록한 주소에서만 쓰이게 막혀 있어요.
