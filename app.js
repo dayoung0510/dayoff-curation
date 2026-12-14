@@ -113,7 +113,7 @@
       <button type="button" data-i="${p.i}" aria-expanded="${open}" aria-controls="m${p.i}">
         <div><div class="meta">${p.cat ? `<span class="tag" style="--cc:${CAT_COLOR[p.cat]}">${esc(p.cat)}</span>` : ""}${p.price ? `<span>${esc(p.price)}</span>` : ""}</div>
         <h3>${esc(p.name)}</h3>${p.why ? `<p class="why">${esc(p.why)}</p>` : ""}</div>
-        <span class="open-hint"><span class="label">${open ? "접기" : "자세히"}</span>${CHEVRON}</span>
+        <span class="open-hint">${CHEVRON}</span>
       </button>
       <div class="more" id="m${p.i}">${rows.length ? `<dl class="facts">${rows.join("")}</dl>` : `<p class="muted">더 적힌 정보가 없어요.</p>`}</div>
     </article>`;

@@ -39,7 +39,7 @@ main{max-width:1240px;margin:0 auto;padding:24px 16px 80px;display:grid;gap:24px
 .card>button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;padding:16px 12px;cursor:pointer}
 .card>button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 .card:hover,.card.open{background:var(--soft)}
-.open-hint{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);white-space:nowrap}
+.open-hint{display:flex;align-items:center}
 .chev{width:32px;height:32px;padding:6px;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--ink);transition:transform .2s}
 .card:hover .chev{border-color:var(--ink)}
 .card.open .chev{transform:rotate(180deg);border-color:var(--ink)}
