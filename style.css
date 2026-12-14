@@ -7,7 +7,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 .muted{color:var(--mute)}
 
 .top{padding:40px 16px 24px}
-.top>div{max-width:1240px;margin:0 auto}
+.top>div{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.maptoggle{display:none;flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;font-size:14px;font-weight:500}
+.maptoggle:hover{border-color:var(--ink)}
 .top h1{font-size:18px;text-transform:uppercase;letter-spacing:.12em}
 
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-block:1px solid var(--line)}
@@ -68,5 +70,8 @@ main{max-width:1240px;margin:0 auto;padding:24px 16px 80px;display:grid;gap:24px
 @media(min-width:900px){
   main{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start;gap:40px}
   .mapwrap{position:sticky;top:132px}
+  .maptoggle{display:block}
+  main.nomap{grid-template-columns:minmax(0,1fr)}
+  main.nomap .mapwrap{display:none}
 }
 @media(prefers-reduced-motion:reduce){.pin i,.chev,.card{transition:none}}

@@ -218,6 +218,18 @@
     if (map) setTimeout(() => { map.relayout(); drawPins(true); }, 0); // 숨겨져 있던 지도 크기 다시 계산
   };
 
+  // PC: 오른쪽 위 "지도 숨기기". 숨기면 목록이 가로 전체를 써요. 선택은 이 브라우저에 기억해요.
+  const HIDE_KEY = "dayoff-hidemap";
+  function setMapHidden(hide) {
+    $("main").classList.toggle("nomap", hide);
+    $("maptoggle").textContent = hide ? "지도 보기" : "지도 숨기기";
+    $("maptoggle").setAttribute("aria-pressed", String(hide));
+    try { localStorage.setItem(HIDE_KEY, hide ? "1" : ""); } catch {}
+    if (!hide && map) setTimeout(() => { map.relayout(); drawPins(true); }, 0);
+  }
+  $("maptoggle").onclick = () => setMapHidden(!$("main").classList.contains("nomap"));
+  try { if (localStorage.getItem(HIDE_KEY)) setMapHidden(true); } catch {}
+
   if (CFG.TITLE) $("title").textContent = CFG.TITLE;
   if (CFG.TAB_TITLE) document.title = CFG.TAB_TITLE;
 
