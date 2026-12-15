@@ -103,6 +103,7 @@
   }
 
   const CHEVRON = `<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const CARET = `<svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
   function card(p) {
     const imgs = images(p.img), ls = links(p.link);
@@ -134,7 +135,7 @@
     $("list").innerHTML = v.length
       ? gs.map((k) => {
           const open = !shut.has(k), ps = v.filter((p) => p.group === k);
-          return `<div class="group${open ? "" : " shut"}"><h2><button class="fold" type="button" data-fold="${esc(k)}" aria-expanded="${open}">${esc(k)}<small>${ps.length}곳</small>${CHEVRON}</button></h2>${ps.map(card).join("")}</div>`;
+          return `<div class="group${open ? "" : " shut"}"><h2><button class="fold" type="button" data-fold="${esc(k)}" aria-expanded="${open}">${CARET}${esc(k)}<small>${ps.length}곳</small></button></h2><div class="items">${ps.map(card).join("")}</div></div>`;
         }).join("")
       : `<p class="muted">이 조건에 맞는 장소가 아직 없어요.</p>`;
   }

@@ -36,27 +36,31 @@ main{max-width:1240px;margin:0 auto;padding:24px 16px 80px;display:grid;gap:24px
 .pin.on i{transform:scale(1.35);border-width:3px}
 .pin.on b{font-weight:700}
 
-.list{display:grid;gap:36px;align-content:start}
+.list{display:grid;gap:20px;align-content:start}
 .group{display:grid}
-.group h2{font-size:22px;border-bottom:1px solid var(--ink)}
-.fold{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding-bottom:12px;cursor:pointer}
+/* 묶음: 검정 머리줄. 접기 화살표는 묶음 이름 왼쪽에 */
+.group h2{font-size:16px;letter-spacing:-.01em}
+.fold{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:8px;padding:12px 16px 12px 12px;background:var(--ink);color:#ffffff;border-radius:10px;cursor:pointer}
 .fold:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.group h2 small{font-size:13px;font-weight:300;color:var(--mute);margin-left:auto}
-.fold .chev{width:28px;height:28px;padding:5px;transform:rotate(180deg)}
-.fold:hover .chev{border-color:var(--ink)}
-.group.shut .fold .chev{transform:none}
-.group.shut .card{display:none}
-.card{border-bottom:1px solid var(--line);margin-inline:-12px;transition:background .15s}
-.card>button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;padding:16px 12px;cursor:pointer}
+.group h2 small{font-size:13px;font-weight:400;color:#bdbdbd;margin-left:auto}
+.caret{width:20px;height:20px;flex:none;transition:transform .2s}
+.group.shut .caret{transform:rotate(-90deg)}
+/* 장소: 묶음 아래에 들여쓰고 왼쪽 세로줄로 이어 보여줘요 */
+.items{margin:6px 0 0 21px;padding-left:6px;border-left:2px solid var(--line)}
+.group.shut .items{display:none}
+.card{border-bottom:1px solid var(--line);transition:background .15s}
+.card:last-child{border-bottom:0}
+.card>button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 12px;cursor:pointer}
 .card>button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
-.card:hover,.card.open{background:var(--soft)}
+.card:hover,.card.open{background:var(--soft);border-radius:8px}
 .open-hint{display:flex;align-items:center}
-.chev{width:32px;height:32px;padding:6px;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--ink);transition:transform .2s}
-.card:hover .chev{border-color:var(--ink)}
-.card.open .chev{transform:rotate(180deg);border-color:var(--ink)}
+/* 장소 펼치기 화살표는 작고 옅게: 묶음 화살표와 헷갈리지 않게 */
+.chev{width:24px;height:24px;padding:2px;color:var(--mute);transition:transform .2s}
+.card:hover .chev,.card.open .chev{color:var(--ink)}
+.card.open .chev{transform:rotate(180deg)}
 .meta{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mute);align-items:center}
 .tag{font-size:12px;font-weight:500;padding:1px 8px;background:var(--cc);color:#111111}
-.card h3{font-size:19px;margin:4px 0 2px}
+.card h3{font-size:17px;font-weight:500;margin:4px 0 2px}
 .summary{margin:0;font-size:15px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meta .place{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .more{display:none;padding:0 12px 20px}
@@ -76,6 +80,10 @@ main{max-width:1240px;margin:0 auto;padding:24px 16px 80px;display:grid;gap:24px
   .top{padding:14px 16px 10px}
   .bar>div{padding:8px 16px;gap:6px}
   .row{gap:4px}
+  .items{margin-left:17px;padding-left:2px}
+  .card>button{padding:12px 10px}
+  .card h3{font-size:16px}
+  .summary{font-size:14px}
   .sub{margin-left:12px;padding:4px;border-radius:10px}
     .chip{min-height:30px;padding:0 11px;font-size:13px;gap:6px}
   .chip.sm{min-height:26px;padding:0 9px;font-size:12px}
@@ -95,4 +103,4 @@ main{max-width:1240px;margin:0 auto;padding:24px 16px 80px;display:grid;gap:24px
   main.nomap{grid-template-columns:minmax(0,1fr)}
   main.nomap .mapwrap{display:none}
 }
-@media(prefers-reduced-motion:reduce){.pin i,.chev,.card{transition:none}}
+@media(prefers-reduced-motion:reduce){.pin i,.chev,.caret,.card{transition:none}}
