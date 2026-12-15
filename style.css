@@ -43,7 +43,7 @@ main{max-width:1240px;margin:0 auto;padding:24px 16px 80px;display:grid;gap:24px
 .fold{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:8px;padding:10px 4px 10px 0;border-bottom:2px solid var(--ink);cursor:pointer}
 .fold:hover .caret{color:var(--ink)}
 .fold:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.group h2 small{font-size:13px;font-weight:400;color:var(--mute);margin-left:auto}
+.group h2 small{font-size:14px;font-weight:400;color:var(--mute);margin-left:2px}
 .caret{width:20px;height:20px;flex:none;color:var(--mute);transition:transform .2s}
 .group.shut .caret{transform:rotate(-90deg)}
 /* 장소: 묶음 아래에 들여쓰고 왼쪽 세로줄로 이어 보여줘요 */

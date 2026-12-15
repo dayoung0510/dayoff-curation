@@ -135,7 +135,7 @@
     $("list").innerHTML = v.length
       ? gs.map((k) => {
           const open = !shut.has(k), ps = v.filter((p) => p.group === k);
-          return `<div class="group${open ? "" : " shut"}"><h2><button class="fold" type="button" data-fold="${esc(k)}" aria-expanded="${open}">${CARET}${esc(k)}<small>${ps.length}곳</small></button></h2><div class="items">${ps.map(card).join("")}</div></div>`;
+          return `<div class="group${open ? "" : " shut"}"><h2><button class="fold" type="button" data-fold="${esc(k)}" aria-expanded="${open}">${CARET}${esc(k)}<small>(${ps.length}곳)</small></button></h2><div class="items">${ps.map(card).join("")}</div></div>`;
         }).join("")
       : `<p class="muted">이 조건에 맞는 장소가 아직 없어요.</p>`;
   }
