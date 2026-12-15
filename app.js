@@ -23,6 +23,7 @@
 
   let places = [], groups = [], shade = {};
   let g = "전체", cat = null, openI = -1;
+  const shut = new Set(); // 접어둔 묶음
   let map = null, overlays = [];
 
   // ---------- CSV ----------
@@ -62,12 +63,14 @@
   }
 
   // ---------- 목록 ----------
-  const visible = () => places.filter((p) => (g === "전체" || p.group === g) && (!cat || p.cat === cat));
+  const inGroup = () => places.filter((p) => g === "전체" || p.group === g);
+  const visible = () => inGroup().filter((p) => !cat || p.cat === cat);
 
   function chips() {
     $("groups").innerHTML = ["전체", ...groups].map((k) =>
       `<button class="chip" type="button" data-g="${esc(k)}" aria-pressed="${k === g}">${k !== "전체" ? `<span class="dot" style="background:${shade[k]}"></span>` : ""}${esc(k)}</button>`).join("");
-    $("cats").innerHTML = CATS.filter((c) => places.some((p) => p.cat === c)).map((c) =>
+    // 고른 묶음에 있는 카테고리만 보여줘요. 없는 카테고리를 눌러 빈 목록이 되는 일을 막아요.
+    $("cats").innerHTML = CATS.filter((c) => inGroup().some((p) => p.cat === c)).map((c) =>
       `<button class="chip sm" type="button" data-c="${esc(c)}" aria-pressed="${c === cat}" style="--cc:${CAT_COLOR[c]}"><span class="dot"></span>${esc(c)}</button>`).join("");
   }
 
@@ -125,7 +128,10 @@
   function list() {
     const v = visible(), gs = groups.filter((k) => v.some((p) => p.group === k));
     $("list").innerHTML = v.length
-      ? gs.map((k) => `<div class="group"><h2><span class="dot" style="background:${shade[k]}"></span>${esc(k)}<small>${v.filter((p) => p.group === k).length}곳</small></h2>${v.filter((p) => p.group === k).map(card).join("")}</div>`).join("")
+      ? gs.map((k) => {
+          const open = !shut.has(k), ps = v.filter((p) => p.group === k);
+          return `<div class="group${open ? "" : " shut"}"><h2><button class="fold" type="button" data-fold="${esc(k)}" aria-expanded="${open}"><span class="dot" style="background:${shade[k]}"></span>${esc(k)}<small>${ps.length}곳</small>${CHEVRON}</button></h2>${ps.map(card).join("")}</div>`;
+        }).join("")
       : `<p class="muted">이 조건에 맞는 장소가 아직 없어요.</p>`;
   }
 
@@ -199,6 +205,7 @@
 
   function pick(i, fromMap) {
     openI = openI === i ? -1 : i;
+    if (openI >= 0) shut.delete(places[i].group);
     list(); drawPins(false);
     const p = places[i];
     if (!fromMap && openI >= 0 && map && p.pos) map.panTo(new kakao.maps.LatLng(p.pos.lat, p.pos.lng));
@@ -209,9 +216,18 @@
   }
 
   document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-g],[data-c],[data-i]");
+    const t = e.target.closest("[data-g],[data-c],[data-i],[data-fold]");
     if (!t) return;
-    if (t.dataset.g) { g = t.dataset.g; openI = -1; draw(true); }
+    if (t.dataset.fold !== undefined) {
+      const k = t.dataset.fold;
+      shut.has(k) ? shut.delete(k) : shut.add(k);
+      list();
+    } else if (t.dataset.g) {
+      g = t.dataset.g; openI = -1;
+      // 새 묶음에 고른 카테고리가 없으면 카테고리 선택을 풀어요
+      if (cat && !inGroup().some((p) => p.cat === cat)) cat = null;
+      draw(true);
+    }
     else if (t.dataset.c) { cat = cat === t.dataset.c ? null : t.dataset.c; openI = -1; draw(true); }
     else pick(+t.dataset.i, false);
   });
@@ -232,6 +248,11 @@
   }
   $("maptoggle").onclick = () => setMapHidden(!$("main").classList.contains("nomap"));
   try { if (localStorage.getItem(HIDE_KEY)) setMapHidden(true); } catch {}
+
+  // 상단 고정 영역(타이틀+뱃지) 높이를 재서 PC 지도가 그 아래에 붙게 해요.
+  const setStickH = () => document.documentElement.style.setProperty("--stick-h", $("stick").offsetHeight + "px");
+  if (window.ResizeObserver) new ResizeObserver(setStickH).observe($("stick"));
+  setStickH();
 
   if (CFG.TITLE) $("title").textContent = CFG.TITLE;
   if (CFG.TAB_TITLE) document.title = CFG.TAB_TITLE;

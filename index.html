@@ -3,20 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>dayoff</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top"><div><h1 id="title">DAYOFF CURATION</h1><button class="maptoggle" id="maptoggle" type="button" aria-pressed="false">지도 숨기기</button></div></header>
+<div class="stick" id="stick">
+  <header class="top"><div><h1 id="title">DAYOFF CURATION</h1><button class="maptoggle" id="maptoggle" type="button" aria-pressed="false">지도 숨기기</button><button class="toggle" id="toggle" type="button">지도로 보기</button></div></header>
 
-<nav class="bar" aria-label="필터">
-  <div>
-    <div class="row" id="groups"></div>
-    <div class="row" id="cats"></div>
-  </div>
-</nav>
+  <nav class="bar" aria-label="필터">
+    <div>
+      <div class="row" id="groups"></div>
+      <div class="row" id="cats"></div>
+    </div>
+  </nav>
+</div>
 
 <main id="main">
   <section class="mapwrap" aria-label="지도">
@@ -24,8 +27,6 @@
   </section>
   <section class="list" id="list" aria-label="장소 목록"><p class="muted">불러오는 중이에요.</p></section>
 </main>
-<button class="toggle" id="toggle" type="button">지도로 보기</button>
-
 <script src="config.js"></script>
 <script src="app.js"></script>
 </body>
