@@ -16,6 +16,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 .bar{background:var(--bg);border-block:1px solid var(--line)}
 .bar>div{max-width:1240px;margin:0 auto;padding:12px 16px;display:grid;gap:10px}
 .row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+/* 카테고리 줄: 묶음 아래 단계라 옅은 회색 판 안에 한 칸 들여서 보여줘요 */
+.sub{position:relative;margin-left:14px;padding:6px;background:var(--soft);border-radius:12px}
+.sub:has(.row:empty){display:none}
 .chip{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;font-weight:500;font-size:15px;display:flex;align-items:center;gap:8px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip.sm{min-height:34px;font-size:14px;font-weight:400;padding:0 12px;border-color:transparent;color:var(--mute)}
@@ -38,7 +41,6 @@ main{max-width:1240px;margin:0 auto;padding:24px 16px 80px;display:grid;gap:24px
 .group h2{font-size:22px;border-bottom:1px solid var(--ink)}
 .fold{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding-bottom:12px;cursor:pointer}
 .fold:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.group h2 .dot{width:10px;height:10px}
 .group h2 small{font-size:13px;font-weight:300;color:var(--mute);margin-left:auto}
 .fold .chev{width:28px;height:28px;padding:5px;transform:rotate(180deg)}
 .fold:hover .chev{border-color:var(--ink)}
@@ -74,7 +76,8 @@ main{max-width:1240px;margin:0 auto;padding:24px 16px 80px;display:grid;gap:24px
   .top{padding:14px 16px 10px}
   .bar>div{padding:8px 16px;gap:6px}
   .row{gap:4px}
-  .chip{min-height:30px;padding:0 11px;font-size:13px;gap:6px}
+  .sub{margin-left:12px;padding:4px;border-radius:10px}
+    .chip{min-height:30px;padding:0 11px;font-size:13px;gap:6px}
   .chip.sm{min-height:26px;padding:0 9px;font-size:12px}
   .dot{width:7px;height:7px}
   main{padding-top:16px}

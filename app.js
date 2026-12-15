@@ -68,16 +68,20 @@
 
   function chips() {
     $("groups").innerHTML = ["전체", ...groups].map((k) =>
-      `<button class="chip" type="button" data-g="${esc(k)}" aria-pressed="${k === g}">${k !== "전체" ? `<span class="dot" style="background:${shade[k]}"></span>` : ""}${esc(k)}</button>`).join("");
+      `<button class="chip" type="button" data-g="${esc(k)}" aria-pressed="${k === g}">${esc(k)}</button>`).join("");
     // 고른 묶음에 있는 카테고리만 보여줘요. 없는 카테고리를 눌러 빈 목록이 되는 일을 막아요.
     $("cats").innerHTML = CATS.filter((c) => inGroup().some((p) => p.cat === c)).map((c) =>
       `<button class="chip sm" type="button" data-c="${esc(c)}" aria-pressed="${c === cat}" style="--cc:${CAT_COLOR[c]}"><span class="dot"></span>${esc(c)}</button>`).join("");
   }
 
   // 참고 이미지: 한 칸에 여러 개. 줄바꿈, 띄어쓰기, 쉼표로 나눠 적어요.
+  // GitHub 저장소 사진 주소(github.com/.../blob/main/images/파일, ?raw=true 포함, raw.githubusercontent.com)는
+  // 이 사이트의 images/파일 로 바꿔요. 저장소가 비공개라 GitHub 주소로는 사진이 안 열려요.
+  const GH_IMG = /^https?:\/\/(?:github\.com\/[^/]+\/[^/]+\/(?:blob|raw)\/[^/]+|raw\.githubusercontent\.com\/[^/]+\/[^/]+\/[^/]+)\/(images\/[^?#]+)/i;
+  const localImg = (u) => { const m = String(u).match(GH_IMG); return m ? m[1] : u; };
   const images = (cell) => String(cell || "")
     .split(/\s+|,(?=\s*(?:https?:\/\/|\.?\/?images\/))/)
-    .map(safeUrl).filter(Boolean);
+    .map(localImg).map(safeUrl).filter(Boolean);
 
   // 링크: 한 칸에 여러 개. "보여줄 글자 주소" 순서로 적어요. 예) 네이버지도 https://naver.me/abc
   // 글자를 안 적으면 주소의 사이트 이름(naver.me 등)이 보여요.
@@ -130,7 +134,7 @@
     $("list").innerHTML = v.length
       ? gs.map((k) => {
           const open = !shut.has(k), ps = v.filter((p) => p.group === k);
-          return `<div class="group${open ? "" : " shut"}"><h2><button class="fold" type="button" data-fold="${esc(k)}" aria-expanded="${open}"><span class="dot" style="background:${shade[k]}"></span>${esc(k)}<small>${ps.length}곳</small>${CHEVRON}</button></h2>${ps.map(card).join("")}</div>`;
+          return `<div class="group${open ? "" : " shut"}"><h2><button class="fold" type="button" data-fold="${esc(k)}" aria-expanded="${open}">${esc(k)}<small>${ps.length}곳</small>${CHEVRON}</button></h2>${ps.map(card).join("")}</div>`;
         }).join("")
       : `<p class="muted">이 조건에 맞는 장소가 아직 없어요.</p>`;
   }
