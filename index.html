@@ -27,6 +27,15 @@
   </section>
   <section class="list" id="list" aria-label="장소 목록"><p class="muted">불러오는 중이에요.</p></section>
 </main>
+<dialog class="viewer" id="viewer" aria-label="사진 크게 보기">
+  <div class="viewer-stage">
+    <img id="viewer-img" alt="">
+  </div>
+  <button class="viewer-btn viewer-close" id="viewer-close" type="button" aria-label="닫기">&times;</button>
+  <button class="viewer-btn viewer-prev" id="viewer-prev" type="button" aria-label="이전 사진">&#8249;</button>
+  <button class="viewer-btn viewer-next" id="viewer-next" type="button" aria-label="다음 사진">&#8250;</button>
+  <p class="viewer-count" id="viewer-count"></p>
+</dialog>
 <script src="config.js"></script>
 <script src="app.js"></script>
 </body>

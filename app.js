@@ -115,7 +115,7 @@
       p.hours && row("운영시간", esc(p.hours)),
       p.place && row("위치", esc(p.place)),
       p.addr && row("주소", esc(p.addr)),
-      imgs.length && row("참고 이미지", `<div class="pics">${imgs.map((s) => `<a href="${esc(s)}" target="_blank" rel="noopener"><img src="${esc(s)}" alt="" loading="lazy"></a>`).join("")}</div>`),
+      imgs.length && row("참고 이미지", `<div class="pics">${imgs.map((s, k) => `<a href="${esc(s)}" data-pic="${k}" aria-label="${esc(p.name)} 사진 ${k + 1} 크게 보기"><img src="${esc(s)}" alt="" loading="lazy"></a>`).join("")}</div>`),
       ls.length && row("링크", `<ul class="links">${ls.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>`).join("")}</ul>`),
       p.note && row("비고", esc(p.note)),
     ].filter(Boolean);
@@ -220,7 +220,40 @@
     }
   }
 
+  // ---------- 사진 크게 보기 (모달) ----------
+  // 참고 이미지를 누르면 다른 페이지로 가지 않고 이 화면 위에 크게 띄워요.
+  // 같은 장소의 사진이 여러 장이면 좌우 버튼이나 키보드 ←→로 넘겨요. Esc, 바깥 클릭, × 로 닫아요.
+  const viewer = $("viewer");
+  let pics = [], picK = 0;
+  function showPic() {
+    $("viewer-img").src = pics[picK];
+    $("viewer-count").textContent = pics.length > 1 ? `${picK + 1} / ${pics.length}` : "";
+    $("viewer-prev").hidden = $("viewer-next").hidden = pics.length < 2;
+  }
+  function openViewer(list, k) {
+    pics = list; picK = k; showPic();
+    if (viewer.showModal) viewer.showModal(); else viewer.setAttribute("open", "");
+  }
+  const step = (d) => { if (pics.length > 1) { picK = (picK + d + pics.length) % pics.length; showPic(); } };
+  $("viewer-prev").onclick = () => step(-1);
+  $("viewer-next").onclick = () => step(1);
+  $("viewer-close").onclick = () => viewer.close ? viewer.close() : viewer.removeAttribute("open");
+  viewer.addEventListener("click", (e) => { if (e.target === viewer || e.target.classList.contains("viewer-stage")) $("viewer-close").onclick(); });
+  viewer.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") step(-1);
+    else if (e.key === "ArrowRight") step(1);
+  });
+  viewer.addEventListener("close", () => { $("viewer-img").removeAttribute("src"); });
+
   document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-pic]");
+    if (a) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // 새 탭으로 열기는 그대로 둬요
+      e.preventDefault();
+      const all = [...a.closest(".pics").querySelectorAll("[data-pic]")].map((x) => x.getAttribute("href"));
+      openViewer(all, +a.dataset.pic);
+      return;
+    }
     const t = e.target.closest("[data-g],[data-c],[data-i],[data-fold]");
     if (!t) return;
     if (t.dataset.fold !== undefined) {

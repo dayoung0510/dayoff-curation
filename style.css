@@ -75,6 +75,24 @@ main{max-width:1240px;margin:0 auto;padding:24px 16px 80px;display:grid;gap:24px
 .pics a{flex:none;display:block}
 .pics img{display:block;height:160px;width:auto;max-width:260px;object-fit:cover;background:var(--line)}
 
+.pics a{cursor:zoom-in}
+
+/* 사진 크게 보기: 검은 반투명 바탕 위에 사진만 */
+.viewer{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(17,17,17,.92);color:#ffffff}
+.viewer::backdrop{background:transparent}
+.viewer[open]{display:block}
+.viewer-stage{position:absolute;inset:0;display:grid;place-items:center;padding:56px 16px}
+.viewer-stage img{display:block;max-width:100%;max-height:calc(100dvh - 112px);width:auto;height:auto;object-fit:contain;background:#222222}
+.viewer-btn{position:absolute;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#ffffff;font-size:28px;line-height:1}
+.viewer-btn:hover{background:rgba(255,255,255,.24)}
+.viewer-btn:focus-visible{outline:2px solid #ffffff;outline-offset:2px}
+.viewer-btn[hidden]{display:none}
+.viewer-close{top:12px;right:12px}
+.viewer-prev{left:12px;top:50%;transform:translateY(-50%)}
+.viewer-next{right:12px;top:50%;transform:translateY(-50%)}
+.viewer-count{position:absolute;left:0;right:0;bottom:16px;margin:0;text-align:center;font-size:14px;color:rgba(255,255,255,.75)}
+@media(max-width:599px){.viewer-prev,.viewer-next{top:auto;bottom:8px;transform:none}}
+
 .toggle{display:none}
 @media(max-width:599px){
   .facts{grid-template-columns:minmax(0,1fr);gap:2px}.facts dd{margin-bottom:10px}
